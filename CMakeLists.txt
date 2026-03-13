@@ -33,23 +33,6 @@ target_include_directories(${PROJECT_NAME}
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
 )
 
-# Include FetchContent for downloading dependencies
-include(FetchContent)
-
-# Fetch Google Test
-FetchContent_Declare(
-    googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG        v1.14.0
-)
-
-# For Windows: Prevent overriding the parent project's compiler/linker settings
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(googletest)
-
-# Enable testing
-enable_testing()
-
 # Add test executable for stack
 add_executable(containers_tests
     containers/test/test_stack.cpp
@@ -96,16 +79,3 @@ target_link_libraries(hazard_tests
         pthread
 )
 
-# Add tests to CTest
-include(GoogleTest)
-if(NOT ENABLE_TSAN)
-    # Only discover tests when not using ThreadSanitizer to avoid build-time execution issues
-    gtest_discover_tests(containers_tests)
-    gtest_discover_tests(hazard_tests)
-    gtest_discover_tests(stack_static_tests)
-else()
-    # When using TSan, add tests manually without discovery
-    add_test(NAME containers_tests COMMAND containers_tests)
-    add_test(NAME hazard_tests COMMAND hazard_tests)
-    add_test(NAME stack_static_tests COMMAND stack_static_tests)
-endif()
